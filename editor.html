@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>作品の背景を編集 | フォトモザイク</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="editor-page">
+  <main class="container">
+    <header class="site-header">
+      <div class="app-page-heading"><a class="brand-icon" href="index.html" aria-label="&#12507;&#12540;&#12512;">&#10047;</a><h1 id="editorTitle">思い出に、好きな背景を。</h1></div>
+      <span class="header-note">おさんぽの、ちいさな記録</span>
+    </header>
+<section class="growth-card" data-growth-summary aria-label="おさんぽの成長記録"></section>
+
+
+    <p id="editorStatus" class="gallery-status" role="status" aria-live="polite">作品を読み込んでいます…</p>
+    <section id="editorPanel" class="mosaic-card" aria-label="背景の編集" hidden>
+      <div class="transparency-preview"><canvas id="editorCanvas" width="1200" height="1200" role="img" aria-label="編集中の作品プレビュー"></canvas></div>
+
+      <button id="backgroundSheetButton" class="secondary-link background-sheet-button" data-open-sheet="backgroundSheet" type="button">&#32972;&#26223;&#12434;&#22793;&#26356;</button>
+
+      <a id="downloadEdited" class="primary-link" download hidden>PNG画像を端末に保存</a>
+      <button id="saveEdited" class="secondary-link" type="button" disabled>別の作品として一覧に保存</button>
+      <p class="start-note editor-save-note">元の作品を残して保存します。</p>
+    </section>
+    <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
+  </main>
+  <dialog id="backgroundSheet" class="app-sheet" aria-labelledby="backgroundSheetTitle"><div class="sheet-head"><h2 id="backgroundSheetTitle">&#32972;&#26223;&#12434;&#36984;&#12406;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">      <fieldset id="backgroundControls" class="background-controls">
+        <legend>背景を選ぶ</legend>
+        <div class="background-modes">
+          <label><input type="radio" name="backgroundMode" value="transparent" checked> 透明</label>
+          <label><input type="radio" name="backgroundMode" value="color"> 好きな色</label>
+          <label><input type="radio" name="backgroundMode" value="photo"> 撮った写真</label>
+        </div>
+        <div id="backgroundPhotoControls" class="background-photo-controls" hidden>
+          <button id="takeBackgroundPhoto" class="secondary-link" type="button">カメラで背景を撮る</button>
+          <input id="backgroundPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+          <p class="start-note">写真の中央を正方形に切り抜いて、作品の後ろに配置します。パソコンでは画像を選択できます。</p>
+          <p id="backgroundPhotoStatus" class="photo-import-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="color-picker-row"><label for="backgroundColor">背景の色</label><input id="backgroundColor" type="color" value="#e7efe0"><output id="colorValue" for="backgroundColor">#e7efe0</output></div>
+        <div class="color-swatches" aria-label="おすすめの背景色">
+          <button type="button" data-color="#e7efe0" style="--swatch: #e7efe0" aria-label="淡いグリーン"></button>
+          <button type="button" data-color="#fff4ce" style="--swatch: #fff4ce" aria-label="クリームイエロー"></button>
+          <button type="button" data-color="#f7e2e5" style="--swatch: #f7e2e5" aria-label="淡いピンク"></button>
+          <button type="button" data-color="#dfeef7" style="--swatch: #dfeef7" aria-label="淡いブルー"></button>
+          <button type="button" data-color="#ffffff" style="--swatch: #ffffff" aria-label="白"></button>
+          <button type="button" data-color="#304e40" style="--swatch: #304e40" aria-label="深いグリーン"></button>
+        </div>
+            <p class="start-note">チェック模様は透明部分の目印です。保存画像には入りません。</p>
+</fieldset></div></dialog>
+  <script src="shapes.js"></script>
+  <script src="journey.js"></script>
+  <script src="app-ui.js"></script>
+  <script src="growth-ui.js"></script>
+  <script src="artworks.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

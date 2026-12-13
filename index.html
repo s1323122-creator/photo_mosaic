@@ -16,9 +16,9 @@
 
     <section class="welcome" aria-labelledby="welcomeTitle">
       <div class="welcome-copy">
-        <p class="eyebrow">きょうは、どんな景色に出会えるかな</p>
-        <h1 id="welcomeTitle">ほんの少し、外へ。<br>小さな「すき」を<br class="mobile-break">集めよう。</h1>
-        <p class="message">遠くまで行かなくても、大丈夫。<br>道ばたの花や、いつもの空を、あなたの一枚に。</p>
+        <p class="eyebrow">きょうは、どこへ行こう？</p>
+        <h1 id="welcomeTitle">小さな「すき」を<br>集めにいこう。</h1>
+        <p class="message">近くの景色が、<br>あなただけの作品に。</p>
       </div>
       <div class="landscape" aria-hidden="true">
         <span class="sun"></span><span class="cloud cloud-one"></span><span class="cloud cloud-two"></span>
@@ -29,23 +29,40 @@
       </div>
     </section>
 
+    <section class="growth-card" data-growth-summary aria-label="おさんぽの成長記録"></section>
+
     <section class="home-start" aria-label="おさんぽをはじめる">
       <a class="primary-link" href="mosaic.html">写真を集めにいく <span aria-hidden="true">↗</span></a>
-      <a class="secondary-link" href="gallery.html">これまでの作品を見る <span aria-hidden="true">↗</span></a>
+      <div class="home-shortcuts"><a class="secondary-link" href="gallery.html">作品集を見る</a><button class="secondary-link" data-open-sheet="helpSheet" type="button">使い方</button></div>
       <p class="start-note">集めかけの写真は、同じブラウザで続きから。</p>
     </section>
 
-    <section class="howto-card" aria-labelledby="howtoTitle">
+
+    <aside class="outing-tip"><span class="tip-icon" aria-hidden="true">☀</span><div><h2>きょうの小さなヒント</h2><p>近くで、緑色のものをひとつ探してみよう。</p></div></aside>
+
+    <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
+  </main>
+  <dialog id="helpSheet" class="app-sheet" aria-labelledby="helpSheetTitle"><div class="sheet-head"><h2 id="helpSheetTitle">&#20351;&#12356;&#26041;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">    <section class="howto-card" aria-labelledby="howtoTitle">
       <p class="eyebrow">HOW TO ENJOY</p>
       <h2 id="howtoTitle">小さな一歩が、ひとつの作品に。</h2>
       <ol class="howto-list">
-        <li><span class="step-number" aria-hidden="true">01</span><div><h3>近くで「すき」を見つける</h3><p>道ばたの花、きれいな空。遠出はしなくても大丈夫。</p></div></li>
-        <li><span class="step-number" aria-hidden="true">02</span><div><h3>マスを選んで、一枚撮る</h3><p>9つのマスに、おさんぽで見つけた景色を集めよう。</p></div></li>
+        <li><span class="step-number" aria-hidden="true">01</span><div><h3>出発地点を登録する</h3><p>作品ごとに出発する場所を登録。そこから50m以上離れたら、景色を撮れるようになります。</p></div></li>
+        <li><span class="step-number" aria-hidden="true">02</span><div><h3>好きな景色を撮って、経験値に</h3><p>最初は丸・三角・ダイヤモンドから。写真を集めてレベルアップすると、新しい型が使えます。</p></div></li>
         <li><span class="step-number" aria-hidden="true">03</span><div><h3>あなただけのモザイクに</h3><p>写真を並べたら「作品を完成させる」をタップ。</p></div></li>
       </ol>
-    </section>
-    <aside class="outing-tip"><span class="tip-icon" aria-hidden="true">☀</span><div><h2>きょうの小さなヒント</h2><p>おうちの近くで、緑色のものをひとつ探してみよう。<br>一枚撮れたら、それだけで今日の思い出。</p></div></aside>
-    <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
-  </main>
+    </section></div></dialog>
+  <dialog id="settingsSheet" class="app-sheet" aria-labelledby="settingsSheetTitle"><div class="sheet-head"><h2 id="settingsSheetTitle">&#12487;&#12540;&#12479;&#12398;&#31649;&#29702;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">    <details class="app-data-settings" open>
+      <summary>データの管理</summary>
+      <p>初期化すると、このブラウザに保存したすべての作品・背景写真・撮影途中の写真・出発地点・経験値・レベル・解放した型がリセットされます。</p>
+      <p>元に戻すことはできません。端末にダウンロードした画像は残ります。</p>
+      <button id="resetAppBtn" class="secondary-link delete-work" type="button">アプリを初期化</button>
+      <p id="resetAppStatus" class="reset-app-status" role="status" aria-live="polite"></p>
+    </details></div></dialog>
+  <script src="shapes.js"></script>
+  <script src="journey.js"></script>
+  <script src="app-ui.js"></script>
+  <script src="growth-ui.js"></script>
+  <script src="artworks.js"></script>
+  <script src="app-reset.js"></script>
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>App reset verification</title></head>
+<body><pre id="result">RUNNING</pre>
+<script src="../shapes.js"></script><script src="../journey.js"></script><script src="../artworks.js"></script>
+<script>
+(async () => {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const wait = async test => {
+    for (let i = 0; i < 160; i++) {
+      if (await test()) return;
+      await new Promise(resolve => setTimeout(resolve, 30));
+    }
+    throw new Error("UI wait timed out");
+  };
+  const point = meters => ({ latitude: meters / 6371000 * 180 / Math.PI, longitude: 0, accuracy: 5, timestamp: Date.now() });
+  const frame = async path => {
+    const element = document.createElement("iframe"); element.style.width = "375px";
+    element.src = path; document.body.append(element);
+    await new Promise(resolve => element.onload = resolve);
+    return element;
+  };
+  try {
+    let state = Journey.load();
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 20;
+    canvas.getContext("2d").fillRect(0, 0, 20, 20);
+    const photo = canvas.toDataURL();
+    for (let work = 0; work < 3; work++) {
+      state = (await Journey.reset(state.draft.id)).state;
+      state = (await Journey.registerOrigin(state.draft.id, point(0))).state;
+      for (let index = 0; index < 9; index++) {
+        state = (await Journey.capture({ draftId: state.draft.id, shape: "circle", index, photo, position: point(501) })).state;
+      }
+    }
+    assert(Journey.summary(state).level === 5, "seeded max-level account");
+    const blob = await Artworks.png(canvas);
+    await Artworks.save({ id: "work-one", blob, heartBlob: blob, backgroundPhotoBlob: blob, count: 9, shape: "heart", createdAt: new Date().toISOString() });
+    await Artworks.save({ id: "work-two", blob, count: 7, shape: "star", createdAt: new Date().toISOString() });
+    localStorage.setItem("unrelated-test-key", "keep");
+    const before = localStorage.getItem(Journey.KEY);
+    const home = await frame("../index.html");
+    const doc = home.contentDocument, win = home.contentWindow;
+    doc.querySelector(".app-data-settings").open = true;
+    const button = doc.getElementById("resetAppBtn");
+    const message = doc.getElementById("resetAppStatus");
+    let confirms = 0;
+    win.confirm = text => {
+      confirms++;
+      assert(text.includes("元に戻せません") && text.includes("経験値") && text.includes("レベル") && text.includes("作品"), "confirmation explains permanent data loss");
+      return false;
+    };
+    button.click();
+    assert(confirms === 1 && localStorage.getItem(Journey.KEY) === before && (await Artworks.list()).length === 2, "cancel preserves all data");
+
+    // Gallery failures roll back growth/draft; localStorage failures never clear the gallery.
+    win.confirm = () => true;
+    const clear = win.Artworks.clearAll;
+    win.Artworks.clearAll = async () => { throw new Error("Test gallery failure"); };
+    button.click();
+    await wait(() => !button.disabled);
+    assert(localStorage.getItem(Journey.KEY) === before && (await Artworks.list()).length === 2, "gallery failure restores growth and photos");
+    assert(message.textContent.includes("Test gallery failure"), "failure shown");
+    let clearCalls = 0;
+    win.Artworks.clearAll = async () => { clearCalls++; return clear(); };
+    const originalSet = win.Storage.prototype.setItem;
+    win.Storage.prototype.setItem = function(key, value) {
+      if (key === Journey.KEY) throw new DOMException("Test storage full", "QuotaExceededError");
+      return originalSet.call(this, key, value);
+    };
+    button.click();
+    await wait(() => !button.disabled);
+    win.Storage.prototype.setItem = originalSet;
+    assert(clearCalls === 0 && localStorage.getItem(Journey.KEY) === before && (await Artworks.list()).length === 2, "localStorage failure keeps gallery and progress");
+
+    const editor = await frame("../editor.html?id=work-one");
+    await wait(() => !editor.contentDocument.getElementById("downloadEdited").hidden);
+    let release;
+    win.Artworks.clearAll = () => {
+      clearCalls++;
+      return new Promise((resolve, reject) => { release = () => clear().then(resolve, reject); });
+    };
+    confirms = 0;
+    win.confirm = () => { confirms++; return true; };
+    button.click(); button.click();
+    await wait(() => !!release);
+    assert(confirms === 1 && clearCalls === 1 && button.disabled, "double click protected");
+    let staleBlocked = false;
+    try { await Artworks.save({ id: "stale", blob }); } catch (_) { staleBlocked = true; }
+    assert(staleBlocked, "old session cannot resurrect saved work during reset");
+    release();
+    await wait(() => !button.disabled);
+    const fresh = Journey.load();
+    assert(fresh.xp === 0 && Journey.summary(fresh).level === 1, "XP/level reset");
+    assert(Journey.summary(fresh).unlocked.join(",") === "circle,triangle,diamond", "unlocks reset");
+    assert(fresh.draft.id !== state.draft.id && !fresh.draft.origin && fresh.draft.photos.every(p => p === null) && fresh.draft.claimed.every(p => !p), "draft/origin/claims reset");
+    assert((await Artworks.list()).length === 0, "all gallery records and embedded background images cleared");
+    assert(localStorage.getItem("unrelated-test-key") === "keep", "unrelated storage untouched");
+    assert(doc.querySelector("[data-growth-xp]").textContent === "0 EXP" && doc.querySelector("[data-growth-level]").textContent === "Lv.1", "home progress refreshed");
+    await wait(() => editor.contentWindow.location.pathname.endsWith("/index.html"));
+    assert(message.textContent.includes("初期化しました"), "success message");
+    assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, "375px layout");
+    // Initializing an already-empty app is safe.
+    win.Artworks.clearAll = clear;
+    button.click(); await wait(() => !button.disabled);
+    assert(Journey.load().xp === 0 && (await Artworks.list()).length === 0, "repeat reset safe");
+    const freshPage = await frame("../mosaic.html");
+    const freshApi = freshPage.contentWindow;
+    let next = freshApi.Journey.load();
+    next = (await freshApi.Journey.registerOrigin(next.draft.id, point(0))).state;
+    next = (await freshApi.Journey.capture({ draftId: next.draft.id, shape: "circle", index: 0, photo, position: point(51) })).state;
+    await freshApi.Artworks.save({ id: "new-after-reset", blob, count: 1, shape: "circle", createdAt: new Date().toISOString() });
+    assert(next.xp === 10 && (await Artworks.list()).length === 1, "new session can earn XP and save works after initialization");
+    button.click(); await wait(() => !button.disabled);
+    assert(Journey.load().xp === 0 && (await Artworks.list()).length === 0, "new data can be initialized again");
+    const result = "PASS: cancellation; irreversible-data confirmation; gallery-failure rollback; storage-failure protection; double-click prevention; stale-editor protection; all works/photos/origin/XP/level/unlocks reset; unrelated storage preserved; cross-tab redirect; home refresh; repeat reset; mobile layout.";
+    document.getElementById("result").textContent = result;
+    await fetch("/__test_results", { method: "POST", body: result });
+  } catch (error) {
+    const result = "FAIL: " + error.stack;
+    document.getElementById("result").textContent = result;
+    await fetch("/__test_results", { method: "POST", body: result });
+  }
+})();
+</script></body></html>

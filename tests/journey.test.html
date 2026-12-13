@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Journey verification</title></head>
+<body><pre id="result">RUNNING</pre>
+<script src="../shapes.js"></script><script src="../journey.js"></script><script src="../artworks.js"></script>
+<script>
+(async () => {
+  const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  const rejects = async (operation, message) => {
+    let failed = false;
+    try { await operation(); } catch (error) { failed = true; }
+    assert(failed, message);
+  };
+  const wait = async test => {
+    for (let i = 0; i < 180; i++) {
+      if (await test()) return;
+      await new Promise(resolve => setTimeout(resolve, 30));
+    }
+    throw new Error("UI wait timed out");
+  };
+  const point = (meters = 0, accuracy = 5) => ({ latitude: meters / 6371000 * 180 / Math.PI, longitude: 0, accuracy, timestamp: Date.now() });
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 64;
+  canvas.getContext("2d").fillStyle = "red"; canvas.getContext("2d").fillRect(0, 0, 64, 64);
+  const photo = canvas.toDataURL("image/jpeg");
+  let state;
+  const capture = (index, meters, extra = {}) => Journey.capture({ draftId: state.draft.id, shape: state.draft.shape, index, photo, position: point(meters), ...extra });
+  try {
+    // Fresh account, distance/XP boundaries and per-cell idempotency.
+    localStorage.removeItem(Journey.KEY);
+    state = Journey.load();
+    assert(state.xp === 0 && state.draft.shape === "circle", "fresh game defaults");
+    assert(Journey.summary(state).unlocked.join(",") === "circle,triangle,diamond", "initial shapes");
+    assert([49.99,50,99.99,100,199.99,200,499.99,500].map(Journey.reward).join(",") === "0,10,10,15,15,20,20,30", "XP boundaries");
+    assert(Math.abs(Journey.distance(point(), point(50)) - 50) < 1e-6, "distance in meters");
+    await rejects(() => capture(0, 51), "origin required");
+    state = (await Journey.registerOrigin(state.draft.id, point())).state;
+    await rejects(() => Journey.registerOrigin(state.draft.id, point(100)), "origin fixed per work");
+    await rejects(() => Journey.setShape(state.draft.id, "heart"), "locked shape rejected");
+    await rejects(() => capture(0, 49.9), "less than 50m blocked");
+    assert(Journey.load().xp === 0 && !Journey.load().draft.photos[0], "blocked capture changes nothing");
+    const awarded = await capture(0, 50.1); state = awarded.state;
+    assert(awarded.xp === 10 && state.xp === 10, "first photo earns XP");
+    const retake = await capture(0, 501); state = retake.state;
+    assert(retake.xp === 0 && state.draft.shots[0].xp === 10, "retake earns no extra XP");
+    state = (await capture(1, 101)).state;
+    state = (await capture(2, 101)).state;
+    assert(state.xp === 40, "same place allowed; reward depends only on origin distance");
+    await rejects(() => capture(0, 10), "retake also requires 50m");
+    await rejects(() => capture(3, 51, { position: point(51, 26) }), "inaccurate position blocked");
+    await rejects(() => capture(3, 51, { position: { ...point(51), timestamp: Date.now() - 21000 } }), "stale position blocked");
+
+    // Quota errors must roll back photo, claim flag and XP together.
+    const rawBefore = localStorage.getItem(Journey.KEY);
+    const originalSet = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === Journey.KEY) throw new DOMException("Test storage full", "QuotaExceededError");
+      return originalSet.call(this, key, value);
+    };
+    await rejects(() => capture(3, 501), "storage failure propagates");
+    Storage.prototype.setItem = originalSet;
+    assert(localStorage.getItem(Journey.KEY) === rawBefore, "photo/XP atomic rollback");
+
+    const oldId = state.draft.id;
+    state = (await Journey.reset(oldId)).state;
+    assert(state.xp === 40 && !state.draft.origin && state.draft.photos.every(p => p === null), "new work keeps XP and resets origin/photos");
+    await rejects(() => capture(0, 51, { draftId: oldId }), "stale work ID rejected");
+    state = (await Journey.registerOrigin(state.draft.id, point())).state;
+    const concurrent = await Promise.all([capture(0, 51), capture(0, 51)]);
+    state = Journey.load();
+    assert(concurrent.reduce((sum, result) => sum + result.xp, 0) === 10 && state.xp === 50, "concurrent duplicate claim counted once");
+    // Earn all unlocks over multiple works without resetting growth.
+    for (let work = 0; work < 3; work++) {
+      state = (await Journey.reset(state.draft.id)).state;
+      state = (await Journey.registerOrigin(state.draft.id, point())).state;
+      for (let index = 0; index < 9; index++) state = (await capture(index, 501)).state;
+    }
+    assert(state.xp === 860 && Journey.summary(state).level === 5 && Journey.summary(state).unlocked.length === 7, "all unlocks and cumulative growth");
+    assert(Journey.summary({ ...state, xp: 100 }).unlocked.includes("heart") && !Journey.summary({ ...state, xp: 100 }).unlocked.includes("star"), "Lv2 unlock");
+    assert(Journey.summary({ ...state, xp: 250 }).unlocked.includes("star") && Journey.summary({ ...state, xp: 450 }).unlocked.includes("flower"), "Lv3 and Lv4 unlocks");
+
+    // Old drafts remain usable with no retroactive rewards.
+    localStorage.setItem(Journey.KEY, JSON.stringify({ photos: [photo, ...Array(8).fill(null)], shape: "heart" }));
+    state = Journey.load();
+    assert(state.xp === 0 && state.draft.claimed[0] && Journey.canUseShape(state, "heart"), "legacy draft preserved");
+    state = (await Journey.registerOrigin(state.draft.id, point())).state;
+    state = (await capture(0, 501)).state;
+    assert(state.xp === 0, "no retroactive XP for old photo");
+    state = (await Journey.reset(state.draft.id)).state;
+    assert(!Journey.canUseShape(state, "heart"), "legacy exception ends with that work");
+    localStorage.setItem(Journey.KEY, "broken json");
+    await rejects(() => Journey.load(), "corrupt storage rejected");
+    assert(localStorage.getItem(Journey.KEY) === "broken json", "corrupt data not silently deleted");
+    localStorage.removeItem(Journey.KEY); state = Journey.load();
+
+    // Browser UI: mock native camera and geolocation, never access real devices.
+    const frame = document.createElement("iframe"); frame.style.width = "375px";
+    frame.src = "../mosaic.html"; document.body.append(frame);
+    await new Promise(resolve => frame.onload = resolve);
+    let doc = frame.contentDocument, win = frame.contentWindow;
+    await wait(() => doc.getElementById("photoCountBadge").textContent.includes("9"));
+    assert(doc.querySelector('input[value="heart"]').disabled && !doc.querySelector('input[value="triangle"]').disabled, "locked/unlocked selector UI");
+    assert(Array.from(doc.querySelectorAll(".cell")).every(cell => cell.disabled), "origin registration required before camera");
+    assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, "mobile layout width");
+    let meters = 0, accuracy = 5, geoError = null, deferred = false, pendingPosition;
+    let cameraRequests = 0, stopped = 0;
+    Object.defineProperty(win.navigator, "geolocation", { configurable: true, value: {
+      getCurrentPosition(success, failure, options) {
+        assert(options.enableHighAccuracy && options.maximumAge === 0, "fresh high-accuracy GPS requested");
+        const reply = () => geoError ? failure({ code: geoError }) : success({ coords: point(meters, accuracy), timestamp: Date.now() });
+        if (deferred) pendingPosition = reply; else queueMicrotask(reply);
+      }
+    }});
+    Object.defineProperty(win.navigator, "mediaDevices", { configurable: true, value: {
+      async getUserMedia() {
+        cameraRequests++;
+        const stream = new win.MediaStream();
+        const track = { readyState: "live", stop() { this.readyState = "ended"; stopped++; } };
+        stream.getVideoTracks = stream.getTracks = () => [track];
+        return stream;
+      }
+    }});
+    const video = doc.getElementById("cameraPreview");
+    video.play = async () => {}; video.pause = () => {};
+    Object.defineProperty(video, "videoWidth", { value: 640 });
+    Object.defineProperty(video, "videoHeight", { value: 480 });
+    const originalDraw = win.CanvasRenderingContext2D.prototype.drawImage;
+    win.CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+      if (image === video) { this.fillStyle = "red"; this.fillRect(0, 0, this.canvas.width, this.canvas.height); }
+      else originalDraw.call(this, image, ...args);
+    };
+    doc.getElementById("registerOriginBtn").click();
+    await wait(() => !doc.getElementById("checkLocationBtn").disabled);
+    assert(Journey.load().draft.origin && doc.getElementById("registerOriginBtn").disabled, "origin registered once");
+    const open = async index => {
+      doc.querySelectorAll(".cell")[index].click();
+      await wait(() => !doc.getElementById("takePhotoBtn").disabled);
+    };
+    await open(0); meters = 49;
+    doc.getElementById("takePhotoBtn").click();
+    await wait(() => !doc.getElementById("takePhotoBtn").disabled);
+    assert(Journey.load().xp === 0 && !Journey.load().draft.photos[0], "near-origin UI capture blocked");
+    accuracy = 100; meters = 51;
+    doc.getElementById("takePhotoBtn").click();
+    await wait(() => !doc.getElementById("takePhotoBtn").disabled);
+    assert(Journey.load().xp === 0, "poor GPS accuracy earns no XP");
+    accuracy = 5; geoError = 1;
+    doc.getElementById("takePhotoBtn").click();
+    await wait(() => !doc.getElementById("takePhotoBtn").disabled);
+    assert(Journey.load().xp === 0, "GPS denial earns no XP");
+    geoError = null;
+    doc.getElementById("takePhotoBtn").click(); doc.getElementById("takePhotoBtn").click();
+    await wait(() => doc.getElementById("cameraModal").hidden);
+    assert(Journey.load().xp === 10 && Journey.load().draft.photos[0], "successful capture and double-click protection");
+    await open(0); meters = 501; doc.getElementById("takePhotoBtn").click();
+    await wait(() => doc.getElementById("cameraModal").hidden);
+    assert(Journey.load().xp === 10, "UI retake does not award again");
+    await open(1); meters = 51; doc.getElementById("takePhotoBtn").click();
+    await wait(() => doc.getElementById("cameraModal").hidden);
+    assert(Journey.load().xp === 20 && cameraRequests === 1, "second cell rewards; camera permission reused");
+    await open(2); deferred = true; pendingPosition = null;
+    doc.getElementById("takePhotoBtn").click();
+    await wait(() => !!pendingPosition);
+    doc.getElementById("cancelCameraBtn").click(); pendingPosition(); deferred = false;
+    await wait(() => !doc.getElementById("resetBtn").disabled);
+    assert(Journey.load().xp === 20 && !Journey.load().draft.photos[2], "cancelled pending GPS cannot save photo or XP");
+    doc.querySelector('input[value="triangle"]').click();
+    await wait(() => !doc.getElementById("shapeControls").disabled && doc.getElementById("photoCountBadge").textContent.includes("7"));
+    assert(doc.querySelectorAll(".cell")[0].disabled && doc.querySelectorAll(".cell")[2].disabled, "outside-shape cells remain blocked");
+    assert(Journey.load().draft.claimed[0], "shape changes preserve reward flags");
+    doc.getElementById("resetBtn").click();
+    await wait(() => !doc.getElementById("registerOriginBtn").disabled);
+    assert(Journey.load().xp === 20 && !Journey.load().draft.origin && stopped === 1, "new-work UI resets origin and stops camera but preserves XP");
+    state = Journey.load();
+    state = (await Journey.registerOrigin(state.draft.id, point())).state;
+    for (let i = 0; i < 3; i++) state = (await capture(i, 501)).state;
+    await wait(() => !doc.querySelector('input[value="heart"]').disabled);
+    assert(state.xp === 110 && doc.querySelector('input[value="star"]').disabled, "level-up updates selector across tabs");
+    frame.src = "../mosaic.html?reload";
+    await new Promise(resolve => frame.onload = resolve);
+    doc = frame.contentDocument;
+    await wait(() => !doc.getElementById("completeBtn").disabled);
+    assert(doc.getElementById("registerOriginBtn").disabled && !doc.querySelector('input[value="heart"]').disabled, "reload restores origin and growth");
+    doc.getElementById("completeBtn").click();
+    await wait(() => doc.getElementById("completeBtn").disabled && !doc.getElementById("resetBtn").disabled);
+    const works = await Artworks.list();
+    assert(works.length === 1 && works[0].journey.earnedXp === 90 && works[0].blob.type === "image/png", "PNG/gallery save keeps work journey");
+    const xpBeforeEdit = Journey.load().xp;
+    frame.src = "../editor.html?id=" + encodeURIComponent(works[0].id);
+    await new Promise(resolve => frame.onload = resolve);
+    doc = frame.contentDocument;
+    await wait(() => !doc.getElementById("downloadEdited").hidden);
+    doc.querySelector('[data-color="#f7e2e5"]').click();
+    await wait(() => !doc.getElementById("downloadEdited").hidden);
+    doc.getElementById("saveEdited").click();
+    await wait(() => !doc.getElementById("backgroundControls").disabled);
+    assert((await Artworks.list()).length === 2 && Journey.load().xp === xpBeforeEdit, "background editing preserved without XP farming");
+    const home = document.createElement("iframe"); home.src = "../index.html"; document.body.append(home);
+    await new Promise(resolve => home.onload = resolve);
+    assert(home.contentDocument.querySelector("[data-growth-xp]").textContent.includes("110"), "home shares growth data");
+
+    const message = "PASS: distance/XP boundaries; all level unlocks; per-cell reward once; retake and poor GPS blocked; atomic storage failure rollback; new-work persistence; concurrent claims; legacy migration; corrupt-data preservation; mocked camera/GPS UI; cancel race; camera reuse; outside cells; reload; PNG/gallery and background editing; shared home progress.";
+    document.getElementById("result").textContent = message;
+    await fetch("/__test_results", { method: "POST", body: message });
+  } catch (error) {
+    const message = "FAIL: " + error.stack;
+    document.getElementById("result").textContent = message;
+    await fetch("/__test_results", { method: "POST", body: message });
+  }
+})();
+</script></body></html>

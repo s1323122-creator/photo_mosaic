@@ -10,26 +10,27 @@
 <body class="mosaic-page">
   <main class="container">
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="フォトモザイク ホーム"><span class="brand-icon" aria-hidden="true">✿</span> フォトモザイク</a>
+      <div class="app-page-heading"><a class="brand-icon" href="index.html" aria-label="&#12507;&#12540;&#12512;">&#10047;</a><h1 id="pageTitle">おさんぽの記録</h1></div>
       <span class="header-note">おさんぽの、ちいさな記録</span>
     </header>
 
-    <nav class="page-nav" aria-label="ページ移動">
-      <a class="back-link" href="index.html"><span aria-hidden="true">←</span> ホームへ戻る</a>
-      <a class="back-link" href="gallery.html">作品一覧 <span aria-hidden="true">↗</span></a>
-    </nav>
-    <section class="mosaic-intro" aria-labelledby="pageTitle">
-      <p class="eyebrow">ひとつずつ、思い出を集めよう</p>
-      <h1 id="pageTitle">おさんぽの記録</h1>
-      <p class="message">今日の一枚も、前のおさんぽの続きも。<br>好きな景色を、あなたのペースで。</p>
-    </section>
+<section class="growth-card" data-growth-summary aria-label="おさんぽの成長記録"></section>
+
+
 
     <section class="mosaic-card" aria-labelledby="mosaicTitle">
-      <div class="card-heading"><div><p class="eyebrow">MY LITTLE COLLECTION</p><h2 id="mosaicTitle">わたしのおさんぽモザイク</h2></div><span class="collection-badge">9枚でひとつの作品に</span></div>
-      <p class="grid-instruction">好きなマスをタップして、カメラで一枚。完成すると、枠の内側だけを残したハートの作品になります。</p>
+      <div class="mosaic-toolbar">
+        <button class="shape-sheet-button" data-open-sheet="shapeSheet" type="button"><img id="activeShapeIcon" width="30" height="30" alt=""><span><small>作品の型</small><strong id="activeShapeName">丸</strong></span><span aria-hidden="true">⌄</span></button>
+        <button id="originSheetButton" class="origin-sheet-button" data-open-sheet="originSheet" type="button"><span aria-hidden="true">◎</span><span id="originChip">出発地点を登録</span><span aria-hidden="true">›</span></button>
+      </div>
+      <div class="card-heading"><div><p class="eyebrow">MY LITTLE COLLECTION</p><h2 id="mosaicTitle">わたしのおさんぽモザイク</h2></div><span id="photoCountBadge" class="collection-badge">撮影するマスを確認中</span></div>
+
+
+
+      <p id="shapeInstruction" class="grid-instruction">好きなマスをタップして、カメラで一枚。完成すると、選んだ枠の内側だけが作品になります。</p>
       <div id="cameraSessionNotice" class="camera-session-notice" hidden>
-        <p>続けて撮れるよう、カメラに接続中です。アプリを離れると接続を終了します。</p>
-        <button id="endCameraBtn" class="secondary-link" type="button">カメラの接続を終了</button>
+        <p>続けて撮れるよう接続中</p>
+        <button id="endCameraBtn" class="secondary-link" type="button">接続を終了</button>
       </div>
 
     <div class="grid" id="photoGrid">
@@ -44,25 +45,24 @@
       <button class="cell" data-index="8" aria-label="9マス目"></button>
     </div>
 
-    <img id="completedPreview" class="completed-preview" alt="ハートの形に切り抜いたおさんぽモザイク" hidden>
+    <img id="completedPreview" class="completed-preview" alt="選んだ形に切り抜いたおさんぽモザイク" hidden>
     <div class="buttons">
       <button id="completeBtn" type="button">作品を完成させる <span aria-hidden="true">↗</span></button>
       <button id="resetBtn" type="button">初めから</button>
     </div>
 
-    <p id="status" class="status" role="status" aria-live="polite">まずは1枚から。あなたのペースで集めていこう。</p>
+    <p id="status" class="status" role="status" aria-live="polite">出発地点を登録して、写真を集めよう。</p>
     <div id="completedActions" class="completed-actions" hidden>
       <a id="downloadWork" class="primary-link" download>画像を端末に保存</a>
       <a class="secondary-link" href="gallery.html">保存した作品を見る</a>
       <p class="start-note">端末によってはダウンロード先から画像を開けます。</p>
     </div>
     </section>
-    <aside class="outing-tip"><span class="tip-icon" aria-hidden="true">☀</span><div><h2>きょうの小さなヒント</h2><p>おうちの近くで、緑色のものをひとつ探してみよう。<br>一枚撮れたら、それだけで今日の思い出。</p></div></aside>
     <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
     
-    <section id="cameraModal" class="camera-modal" hidden>
+    <section id="cameraModal" class="camera-modal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle" hidden>
       <div class="camera-panel">
-        <h2>写真を撮ろう</h2>
+        <h2 id="cameraTitle">写真を撮ろう</h2>
 
         <div class="camera-view">
             <video id="cameraPreview" autoplay playsinline></video>
@@ -83,6 +83,32 @@
 
   </main>
 
+  <dialog id="originSheet" class="app-sheet" aria-labelledby="originSheetTitle"><div class="sheet-head"><h2 id="originSheetTitle">&#20986;&#30330;&#22320;&#28857;&#12539;&#36317;&#38626;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">      <section class="origin-card" aria-labelledby="originTitle">
+        <h2 id="originTitle">この作品の出発地点</h2>
+        <p id="originStatus" role="status">出発する場所で、現在地を登録してください。</p>
+        <button id="registerOriginBtn" class="primary-link" type="button">ここを出発地点に登録</button>
+        <button id="checkLocationBtn" class="secondary-link" type="button" disabled>現在地と距離を確認</button>
+        <p id="locationStatus" class="location-status" role="status" aria-live="polite">どの写真も、出発地点から直線距離で50m以上離れると撮影できます。</p>
+        <p class="origin-note">出発地点は作品ごとに登録します。撮影のたびに現在地を確認し、位置の誤差が25mを超える場合は再確認をお願いします。位置はこのブラウザ内に保存します。</p>
+      </section></div></dialog>
+  <dialog id="rulesSheet" class="app-sheet" aria-labelledby="rulesSheetTitle"><div class="sheet-head"><h2 id="rulesSheetTitle">&#12362;&#12373;&#12435;&#12413;&#12398;&#12523;&#12540;&#12523;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">      <details class="experience-rules" open>
+        <summary>経験値と型の解放について</summary>
+        <p>出発地点からの直線距離に応じて、各マスの最初の撮影で経験値を獲得します。直前の撮影地点との距離は問いません。撮り直しや背景編集で追加の経験値は付きません。</p>
+        <table><thead><tr><th scope="col">出発地点からの距離</th><th scope="col">獲得EXP</th></tr></thead><tbody>
+          <tr><td>50〜99m</td><td>10</td></tr><tr><td>100〜199m</td><td>15</td></tr>
+          <tr><td>200〜499m</td><td>20</td></tr><tr><td>500m以上</td><td>30</td></tr>
+        </tbody></table>
+        <p>最初は丸・三角・ダイヤモンド。累計100 EXPでハート、250 EXPで星、450 EXPで花、700 EXPでクローバーを解放します。獲得済みの経験値は、新しい作品でも引き継ぎます。</p>
+      </details></div></dialog>
+  <dialog id="shapeSheet" class="app-sheet" aria-labelledby="shapeSheetTitle"><div class="sheet-head"><h2 id="shapeSheetTitle">&#20316;&#21697;&#12398;&#22411;&#12434;&#36984;&#12406;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">      <fieldset id="shapeControls" class="shape-controls">
+        <legend>作品の形を選ぶ</legend>
+        <div id="shapeOptions" class="shape-options"></div>
+      </fieldset>
+      <p class="shape-note">「撮影不要」のマスは撮れません。形を変えても、撮った写真は残ります。</p></div></dialog>
+  <script src="shapes.js"></script>
+  <script src="journey.js"></script>
+  <script src="app-ui.js"></script>
+  <script src="growth-ui.js"></script>
   <script src="artworks.js"></script>
   <script src="script.js"></script>
 </body>

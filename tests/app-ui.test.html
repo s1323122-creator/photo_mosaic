@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Compact app UI verification</title></head>
+<body><pre id="result">RUNNING</pre>
+<script src="../shapes.js"></script><script src="../journey.js"></script><script src="../artworks.js"></script>
+<script>
+(async () => {
+  const assert = (value, message) => { if (!value) throw new Error(message); };
+  const wait = async check => {
+    for (let i = 0; i < 160; i++) {
+      if (await check()) return;
+      await new Promise(resolve => setTimeout(resolve, 30));
+    }
+    throw new Error("UI wait timed out");
+  };
+  const openPage = async (path, width = 375, height = 667) => {
+    const frame = document.createElement("iframe"); frame.style.width = width + "px"; frame.style.height = height + "px";
+    frame.src = "../" + path; document.body.append(frame);
+    await new Promise(resolve => frame.onload = resolve);
+    await wait(() => !!frame.contentDocument.querySelector(".app-tabbar"));
+    return frame;
+  };
+  const geometry = (doc, selector) => {
+    const element = doc.querySelector(selector); const rect = element.getBoundingClientRect();
+    return { y: Math.round(rect.y), bottom: Math.round(rect.bottom), height: Math.round(rect.height) };
+  };
+  const layouts = [];
+  try {
+    Journey.load();
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 80;
+    canvas.getContext("2d").fillStyle = "#e5ad98"; canvas.getContext("2d").fillRect(0, 0, 80, 80);
+    const blob = await Artworks.compose(Array(9).fill(canvas.toDataURL()), "circle");
+    for (let i = 0; i < 5; i++) await Artworks.save({ id: "ui-" + i, blob, count: 9, shape: "circle", createdAt: new Date(Date.now() - i * 100000).toISOString() });
+    for (const [width, height] of [[375,667],[390,844],[320,568]]) {
+      await Journey.setShape(Journey.load().draft.id, "circle");
+      const home = await openPage("index.html", width, height); const doc = home.contentDocument;
+      layouts.push({ page: "home", width, height, tip: geometry(doc, ".outing-tip"), nav: geometry(doc, ".app-tabbar") });
+      assert(geometry(doc, ".outing-tip").bottom <= geometry(doc, ".app-tabbar").y + 1, "home main content fits above tabbar");
+      assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, "home has no horizontal overflow");
+      assert(doc.querySelectorAll(".app-tab").length === 4, "four persistent tabs");
+      doc.querySelector('[data-open-sheet="helpSheet"]').click();
+      assert(doc.getElementById("helpSheet").open && doc.body.classList.contains("sheet-open"), "help sheet opens and locks background scroll");
+      doc.getElementById("helpSheet").querySelector("[data-close-sheet]").click();
+      assert(!doc.getElementById("helpSheet").open, "sheet close");
+      doc.querySelector('[data-nav="settings"]').click();
+      assert(doc.getElementById("settingsSheet").open && doc.getElementById("resetAppBtn"), "reset available in settings sheet");
+      home.contentWindow.AppUI.closeSheet("settingsSheet");
+      doc.querySelector(".growth-open").click();
+      assert(doc.getElementById("growthSheet").open && doc.querySelectorAll("[data-unlock-shape]").length === 7, "growth details and all shapes");
+      home.contentWindow.AppUI.closeSheet("growthSheet");
+      const mosaic = await openPage("mosaic.html", width, height); const photoDoc = mosaic.contentDocument;
+      await wait(() => photoDoc.getElementById("photoCountBadge").textContent.includes("9"));
+      layouts.push({ page: "mosaic", width, height, grid: geometry(photoDoc,"#photoGrid"), buttons: geometry(photoDoc,".buttons"), status: geometry(photoDoc,"#status"), nav: geometry(photoDoc,".app-tabbar") });
+      assert(geometry(photoDoc, "#status").bottom <= geometry(photoDoc, ".app-tabbar").y + 1, "mosaic main controls fit above tabbar");
+      assert(photoDoc.querySelector(".cell").getBoundingClientRect().height >= 44, "photo cells remain usable touch targets");
+      assert(photoDoc.documentElement.scrollWidth <= photoDoc.documentElement.clientWidth, "mosaic has no horizontal overflow");
+      photoDoc.querySelector('[data-open-sheet="shapeSheet"]').click();
+      assert(photoDoc.getElementById("shapeSheet").open, "shape sheet opens");
+      photoDoc.querySelector('input[value="triangle"]').click();
+      await wait(() => !photoDoc.getElementById("shapeSheet").open && photoDoc.getElementById("photoCountBadge").textContent.includes("7"));
+      assert(photoDoc.getElementById("activeShapeName").textContent.length > 0, "shape toolbar updated");
+      photoDoc.getElementById("originSheetButton").click();
+      assert(photoDoc.getElementById("originSheet").open && !photoDoc.getElementById("registerOriginBtn").disabled, "origin registration accessible");
+      mosaic.contentWindow.AppUI.closeSheet("originSheet");
+      const editor = await openPage("editor.html?id=ui-0", width, height); const editDoc = editor.contentDocument;
+      await wait(() => !editDoc.getElementById("downloadEdited").hidden);
+      layouts.push({ page: "editor", width, height, preview: geometry(editDoc,".transparency-preview"), save: geometry(editDoc,"#saveEdited"), nav: geometry(editDoc,".app-tabbar") });
+      assert(geometry(editDoc, "#saveEdited").bottom <= geometry(editDoc, ".app-tabbar").y + 1, "editor save buttons fit above tabbar");
+      editDoc.getElementById("backgroundSheetButton").click();
+      assert(editDoc.getElementById("backgroundSheet").open, "background sheet opens");
+      editDoc.querySelector('input[value="color"]').click();
+      editDoc.querySelector('[data-color="#f7e2e5"]').click();
+      await wait(() => !editDoc.getElementById("downloadEdited").hidden);
+      assert(!editDoc.getElementById("backgroundSheet").open && editDoc.getElementById("backgroundSheetButton").textContent.includes("#f7e2e5"), "preset updates and closes sheet");
+      editDoc.getElementById("backgroundSheetButton").click();
+      editDoc.querySelector('input[value="photo"]').click();
+      assert(editDoc.getElementById("backgroundSheet").open && !editDoc.getElementById("backgroundPhotoControls").hidden, "photo capture controls remain open");
+      const transfer = new editor.contentWindow.DataTransfer();
+      transfer.items.add(new editor.contentWindow.File([await Artworks.png(canvas)], "background.png", { type: "image/png" }));
+      editDoc.getElementById("backgroundPhotoInput").files = transfer.files;
+      editDoc.getElementById("backgroundPhotoInput").dispatchEvent(new editor.contentWindow.Event("change"));
+      await wait(() => !editDoc.getElementById("backgroundSheet").open && !editDoc.getElementById("downloadEdited").hidden && !editDoc.getElementById("backgroundControls").disabled);
+      assert(editDoc.getElementById("editorCanvas").getContext("2d").getImageData(0, 0, 1, 1).data[3] === 255, "photo background rendered and sheet closes when ready");
+      for (const frame of [home,mosaic,editor]) frame.remove();
+    }
+    const gallery = await openPage("gallery.html"); const doc = gallery.contentDocument;
+    await wait(() => doc.querySelectorAll(".work-card").length === 5);
+    const cards = doc.querySelectorAll(".work-card");
+    assert(cards[0].getBoundingClientRect().y === cards[1].getBoundingClientRect().y, "gallery uses two columns");
+    cards[0].querySelector(".work-open").click();
+    assert(doc.getElementById("workSheet").open && doc.querySelector('#workSheetContent a[download]') && doc.querySelector('#workSheetContent a[href^="editor.html"]'), "work sheet exposes save and edit");
+    gallery.contentWindow.confirm = () => false;
+    doc.querySelector("#workSheetContent .delete-work").click();
+    assert(doc.getElementById("workSheet").open && doc.querySelectorAll(".work-card").length === 5, "cancelled deletion keeps work");
+    gallery.contentWindow.confirm = () => true;
+    doc.querySelector("#workSheetContent .delete-work").click();
+    await wait(() => !doc.getElementById("workSheet").open && doc.querySelectorAll(".work-card").length === 4);
+    assert((await Artworks.list()).length === 4, "work-sheet deletion persists");
+    doc.querySelector(".work-open").click(); gallery.contentWindow.AppUI.closeSheet("workSheet");
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert(doc.querySelector(".work-card .work-actions .delete-work"), "actions restored when sheet closes");
+    const settings = await openPage("index.html?panel=settings");
+    assert(settings.contentDocument.getElementById("settingsSheet").open, "settings deep link opens sheet");
+    const result = "PASS: bottom navigation; help/settings/growth/origin/shape/background sheets; selected shape persistence; preset/photo controls; two-column gallery; work actions; delete cancel/confirm; settings deep link. Layouts: " + JSON.stringify(layouts);
+    document.getElementById("result").textContent = result;
+    await fetch("/__test_results", { method: "POST", body: result });
+  } catch (error) {
+    const result = "FAIL: " + error.stack;
+    document.getElementById("result").textContent = result;
+    await fetch("/__test_results", { method: "POST", body: result });
+  }
+})();
+</script></body></html>

@@ -9,18 +9,12 @@
 <body class="gallery-page">
   <main class="container">
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="フォトモザイク ホーム"><span class="brand-icon" aria-hidden="true">✿</span> フォトモザイク</a>
+      <div class="app-page-heading"><a class="brand-icon" href="index.html" aria-label="&#12507;&#12540;&#12512;">&#10047;</a><h1 id="galleryTitle">思い出の作品集</h1></div>
       <span class="header-note">おさんぽの、ちいさな記録</span>
     </header>
-    <nav class="page-nav" aria-label="ページ移動">
-      <a class="back-link" href="index.html"><span aria-hidden="true">←</span> ホームへ戻る</a>
-      <a class="back-link" href="mosaic.html">写真を集める <span aria-hidden="true">↗</span></a>
-    </nav>
-    <section class="mosaic-intro" aria-labelledby="galleryTitle">
-      <p class="eyebrow">MY LITTLE MEMORIES</p>
-      <h1 id="galleryTitle">思い出の作品集</h1>
-      <p class="message">少しずつ集めた「すき」が、こんなに。<br>あの日の景色を、いつでもここで。</p>
-    </section>
+<section class="growth-card" data-growth-summary aria-label="おさんぽの成長記録"></section>
+
+
     <p id="galleryStatus" class="gallery-status" role="status" aria-live="polite">作品を読み込んでいます…</p>
     <button id="retryGallery" class="secondary-link" type="button" hidden>もう一度読み込む</button>
     <section id="emptyGallery" class="howto-card empty-gallery" aria-labelledby="emptyTitle" hidden>
@@ -30,9 +24,15 @@
       <a class="primary-link" href="mosaic.html">写真を集めにいく <span aria-hidden="true">↗</span></a>
     </section>
     <section id="galleryList" class="gallery-list" aria-label="保存した作品"></section>
+    <dialog id="workSheet" class="app-sheet" aria-labelledby="workSheetTitle"><div class="sheet-head"><h2 id="workSheetTitle">おさんぽの思い出</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="閉じる">×</button></div><div id="workSheetContent" class="sheet-body"></div></dialog>
     <p class="storage-note">作品はこのブラウザに保存されます。大切な作品は「画像を保存」から端末にも残してね。ブラウザのデータを消すと、作品集の画像も消えます。</p>
     <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
   </main>
+  
+  <script src="shapes.js"></script>
+  <script src="journey.js"></script>
+  <script src="app-ui.js"></script>
+  <script src="growth-ui.js"></script>
   <script src="artworks.js"></script>
   <script src="gallery.js"></script>
 </body>
