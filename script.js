@@ -12,6 +12,7 @@ const cameraGuide = document.getElementById("cameraGuide");
 const completedActions = document.getElementById("completedActions");
 const downloadWork = document.getElementById("downloadWork");
 const completedPreview = document.getElementById("completedPreview");
+const completedWalk = document.getElementById("completedWalk");
 const shapeControls = document.getElementById("shapeControls");
 const shapeOptions = document.getElementById("shapeOptions");
 const shapeInstruction = document.getElementById("shapeInstruction");
@@ -98,7 +99,7 @@ async function applyShape() {
   document.body.style.setProperty("--shape-guide", `url("${shape.guide}")`);
   shapeInstruction.textContent = "撮影するマスを確認しています…";
   photoCountBadge.textContent = "撮影するマスを確認中";
-  completedPreview.alt = `${shape.name}の形に切り抜いたおさんぽモザイク`;
+  completedPreview.alt = `${shape.name}の形に切り抜いたおさんぽコラージュ`;
   try {
     const available = await Artworks.activeCells(shape.id);
     if (revision !== shapeRevision) return;
@@ -263,7 +264,12 @@ completeBtn.addEventListener("click", async () => {
     if (!pendingWork) {
       const blob = await Artworks.compose(visiblePhotos, snapshot.shape);
       pendingWork = { id: snapshot.id, createdAt: new Date().toISOString(), count, blob, shape: snapshot.shape,
-        journey: { origin: snapshot.origin, shots: snapshot.shots, earnedXp: snapshot.shots.reduce((sum, shot) => sum + (shot?.xp || 0), 0) } };
+        journey: { origin: snapshot.origin, shots: snapshot.shots, route: snapshot.route,
+          estimatedMeters: Journey.estimatedWalk(snapshot),
+          earnedXp: snapshot.shots.reduce((sum, shot) => sum + (shot?.xp || 0), 0) } };
+      completedWalk.textContent = Journey.walkLabel(pendingWork.journey);
+      completedWalk.title = "出発地点から撮影順に地点を直線で結んだ概算です。撮り直しも含み、帰り道は含みません。";
+      completedWalk.hidden = false;
       if (workUrl) URL.revokeObjectURL(workUrl);
       workUrl = URL.createObjectURL(blob);
       downloadWork.href = completedPreview.src = workUrl; completedPreview.hidden = false;
@@ -282,6 +288,7 @@ completeBtn.addEventListener("click", async () => {
 
 function clearFinishedPreview() {
   completed = false; pendingWork = null;
+  completedWalk.hidden = true;
   if (workUrl) URL.revokeObjectURL(workUrl);
   workUrl = null; completedActions.hidden = completedPreview.hidden = true;
   downloadWork.removeAttribute("href"); completedPreview.removeAttribute("src");
@@ -291,6 +298,10 @@ function clearFinishedPreview() {
 
 resetBtn.addEventListener("click", async () => {
   if (!game || busy()) return;
+  const message = completed && !pendingWork
+    ? "新しい作品を始めますか？\n保存済みの作品と経験値・レベル・解放した型は残ります。"
+    : "初めからやり直しますか？\n撮影途中の写真と出発地点は削除され、元に戻せません。\n保存済みの作品と経験値・レベル・解放した型は残ります。";
+  if (!window.confirm(message)) return;
   changingShape = true; stopCamera(); locationRevision++; updateControls();
   try {
     const result = await Journey.reset(game.draft.id);

@@ -4,21 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>フォトモザイク</title>
+  <title>おさんぽコラージュ</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="home-page">
   <main class="container">
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="フォトモザイク ホーム"><span class="brand-icon" aria-hidden="true">✿</span> フォトモザイク</a>
+      <a class="brand" href="index.html" aria-label="おさんぽコラージュ ホーム"><span class="brand-icon" aria-hidden="true">✿</span> おさんぽコラージュ</a>
       <span class="header-note">おさんぽの、ちいさな記録</span>
     </header>
 
     <section class="welcome" aria-labelledby="welcomeTitle">
       <div class="welcome-copy">
-        <p class="eyebrow">きょうは、どこへ行こう？</p>
-        <h1 id="welcomeTitle">小さな「すき」を<br>集めにいこう。</h1>
-        <p class="message">近くの景色が、<br>あなただけの作品に。</p>
+        <h1 id="welcomeTitle">小さな「すき」を<br>作品にしよう。</h1>
       </div>
       <div class="landscape" aria-hidden="true">
         <span class="sun"></span><span class="cloud cloud-one"></span><span class="cloud cloud-two"></span>
@@ -32,13 +30,12 @@
     <section class="growth-card" data-growth-summary aria-label="おさんぽの成長記録"></section>
 
     <section class="home-start" aria-label="おさんぽをはじめる">
-      <a class="primary-link" href="mosaic.html">写真を集めにいく <span aria-hidden="true">↗</span></a>
-      <div class="home-shortcuts"><a class="secondary-link" href="gallery.html">作品集を見る</a><button class="secondary-link" data-open-sheet="helpSheet" type="button">使い方</button></div>
-      <p class="start-note">集めかけの写真は、同じブラウザで続きから。</p>
+      <a class="primary-link" href="mosaic.html">おさんぽに行く <span aria-hidden="true">↗</span></a>
+      <div class="home-shortcuts"><a class="secondary-link" href="gallery.html">作品集を見る</a><a class="secondary-link" href="survey.html">研究へのご協力</a></div>
     </section>
 
 
-    <aside class="outing-tip"><span class="tip-icon" aria-hidden="true">☀</span><div><h2>きょうの小さなヒント</h2><p>近くで、緑色のものをひとつ探してみよう。</p></div></aside>
+    <aside class="outing-tip"><span class="tip-icon" aria-hidden="true">☀</span><div><h2>おさんぽヒント</h2><p id="outingTip">近くで、緑色のものをひとつ探してみよう。</p></div></aside>
 
     <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
   </main>
@@ -50,11 +47,16 @@
         <li><span class="step-number" aria-hidden="true">02</span><div><h3>好きな景色を撮って、経験値に</h3><p>最初は丸・三角・ダイヤモンドから。写真を集めてレベルアップすると、新しい型が使えます。</p></div></li>
         <li><span class="step-number" aria-hidden="true">03</span><div><h3>あなただけのモザイクに</h3><p>写真を並べたら「作品を完成させる」をタップ。</p></div></li>
       </ol>
+      <p class="start-note">集めかけの写真は、同じブラウザで続きから。</p>
     </section></div></dialog>
   <dialog id="settingsSheet" class="app-sheet" aria-labelledby="settingsSheetTitle"><div class="sheet-head"><h2 id="settingsSheetTitle">&#12487;&#12540;&#12479;&#12398;&#31649;&#29702;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">    <details class="app-data-settings" open>
       <summary>データの管理</summary>
-      <p>初期化すると、このブラウザに保存したすべての作品・背景写真・撮影途中の写真・出発地点・経験値・レベル・解放した型がリセットされます。</p>
-      <p>元に戻すことはできません。端末にダウンロードした画像は残ります。</p>
+      <p>初期化すると、このブラウザ内のデータがリセットされます。</p>
+      <ul>
+        <li>作品・写真・出発地点をすべて削除</li>
+        <li>経験値・レベル・型の解放状態を最初に戻す</li>
+      </ul>
+      <p><strong>元に戻せません。</strong><br>端末にダウンロードした画像は残ります。</p>
       <button id="resetAppBtn" class="secondary-link delete-work" type="button">アプリを初期化</button>
       <p id="resetAppStatus" class="reset-app-status" role="status" aria-live="polite"></p>
     </details></div></dialog>

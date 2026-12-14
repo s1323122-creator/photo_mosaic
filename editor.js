@@ -130,7 +130,7 @@ saveEdited.addEventListener("click", async () => {
       id: copyId, createdAt: new Date().toISOString(), count: sourceWork.count,
       blob: editedBlob, heartBlob, background: selectedBackground(), shape: sourceWork.shape || "heart",
       backgroundMode: selectedMode(), backgroundPhotoBlob,
-      sourceId: sourceWork.id
+      sourceId: sourceWork.id, journey: sourceWork.journey
     });
     saveEdited.textContent = "作品一覧に保存しました";
     editorStatus.textContent = "別の作品として保存しました。作品一覧から確認できます。";

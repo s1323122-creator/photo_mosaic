@@ -12,12 +12,15 @@
       const nextShapes = Object.keys(Journey.SHAPE_LEVEL).filter(shape => Journey.SHAPE_LEVEL[shape] === info.level + 1);
       const names = ids => ids.map(id => MosaicShapes.find(shape => shape.id === id)?.name || id).join("・");
       cards.forEach(card => {
+        const compactHome = document.body.classList.contains("home-page") && !card.closest("dialog");
         card.querySelector("[data-growth-level]").textContent = `Lv.${info.level}`;
         card.querySelector("[data-growth-xp]").textContent = `${info.xp} EXP`;
         card.querySelector("[data-growth-progress]").value = info.progress;
-        card.querySelector("[data-growth-next]").textContent = info.nextXp === null
-          ? "すべての型が使えます。これからも思い出を集めよう。"
-          : `あと${info.remaining} EXPでLv.${info.level + 1} · ${names(nextShapes)}解放`;
+        card.querySelector("[data-growth-next]").textContent = compactHome
+          ? (info.nextXp === null ? "すべての型を解放しました" : `あと${info.remaining} EXPでレベルアップ`)
+          : (info.nextXp === null
+            ? "すべての型が使えます。これからも思い出を集めよう。"
+            : `あと${info.remaining} EXPでLv.${info.level + 1} · ${names(nextShapes)}解放`);
         card.querySelector("[data-growth-unlocks]").textContent = `使える型：${names(info.unlocked)}`;
       });
     } catch (error) {

@@ -3,7 +3,7 @@
     home: '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
     camera: '<path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="4"/>',
     gallery: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 5 5 3-3 4 4"/><circle cx="16" cy="8" r="1"/>',
-    settings: '<path d="m9 3-1 3-3 1 1 4-2 2 2 3 3-1 3 3 3-1 1-3 3-1-1-4 2-2-2-3-3 1-3-3Z"/><circle cx="11.5" cy="10.5" r="3"/>',
+    settings: '<path d="M9.24 5.35 10.35 2.64 13.65 2.64 14.76 5.35 17.45 4.22 19.78 6.55 18.65 9.24 21.36 10.35 21.36 13.65 18.65 14.76 19.78 17.45 17.45 19.78 14.76 18.65 13.65 21.36 10.35 21.36 9.24 18.65 6.55 19.78 4.22 17.45 5.35 14.76 2.64 13.65 2.64 10.35 5.35 9.24 4.22 6.55 6.55 4.22Z"/><circle cx="12" cy="12" r="3"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 3M12 17h.01"/>',
     back: '<path d="m14 5-7 7 7 7M7 12h14"/>'
   };
@@ -11,7 +11,35 @@
   const isHome = document.body.classList.contains("home-page");
   const isMosaic = document.body.classList.contains("mosaic-page");
   const isEditor = document.body.classList.contains("editor-page");
-  const active = isHome ? "home" : isMosaic ? "camera" : "gallery";
+  const isSurvey = document.body.classList.contains("survey-page");
+  const active = isHome ? "home" : isMosaic ? "camera" : isSurvey ? null : "gallery";
+
+  if (isHome) {
+    const tips = [
+      "近くで、緑色のものをひとつ探してみよう。",
+      "空を見上げて、今日の色を集めてみよう。",
+      "足もとに、小さな季節を見つけてみよう。",
+      "いつもの道で、丸いものを探してみよう。",
+      "気になる葉っぱの形を、写真に残してみよう。",
+      "ひなたと日かげ、色の違いを探してみよう。",
+      "好きな色をひとつ決めて、集めてみよう。",
+      "いつもの景色を、少し違う角度から見てみよう。",
+      "道ばたの花を、そっと眺めてみよう。",
+      "今日は近くの角まで。小さな一歩から始めよう。",
+      "風に揺れるものを、見つけてみよう。",
+      "ちょっと気になる模様を、探してみよう。"
+    ];
+    let lastTip = null;
+    window.addEventListener("pageshow", () => {
+      const tip = document.getElementById("outingTip");
+      if (!tip) return;
+      try { lastTip = sessionStorage.getItem("photoMosaicLastTip") || lastTip; } catch (_) { /* Still work when storage is unavailable. */ }
+      const choices = tips.filter(text => text !== lastTip);
+      lastTip = choices[Math.floor(Math.random() * choices.length)];
+      tip.textContent = lastTip;
+      try { sessionStorage.setItem("photoMosaicLastTip", lastTip); } catch (_) { /* Keep the selected tip in memory. */ }
+    });
+  }
 
   const growthSheet = document.createElement("dialog");
   growthSheet.id = "growthSheet"; growthSheet.className = "app-sheet";
@@ -44,9 +72,9 @@
   Object.entries({ pageTitle: "作品をつくる", galleryTitle: "作品集", editorTitle: "背景を編集" }).forEach(([id, text]) => {
     const title = document.getElementById(id); if (title) title.textContent = text;
   });
-  if (isEditor) {
-    const back = header.querySelector(".brand-icon"); back.href = "gallery.html"; back.className = "icon-button";
-    back.setAttribute("aria-label", "作品一覧へ戻る"); back.innerHTML = icon("back");
+  if (isEditor || isSurvey) {
+    const back = header.querySelector(".brand-icon"); back.href = isSurvey ? "index.html" : "gallery.html"; back.className = "icon-button";
+    back.setAttribute("aria-label", isSurvey ? "ホームへ戻る" : "作品一覧へ戻る"); back.innerHTML = icon("back");
   }
 
   const navigation = document.createElement("nav"); navigation.className = "app-tabbar"; navigation.setAttribute("aria-label", "メインメニュー");

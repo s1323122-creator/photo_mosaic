@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>思い出の作品集 | フォトモザイク</title>
+  <title>思い出の作品集 | おさんぽコラージュ</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="gallery-page">
@@ -17,15 +17,14 @@
 
     <p id="galleryStatus" class="gallery-status" role="status" aria-live="polite">作品を読み込んでいます…</p>
     <button id="retryGallery" class="secondary-link" type="button" hidden>もう一度読み込む</button>
-    <section id="emptyGallery" class="howto-card empty-gallery" aria-labelledby="emptyTitle" hidden>
+    <section id="emptyGallery" class="howto-card empty-gallery" aria-label="まだ作品がありません" hidden>
       <span class="empty-flower" aria-hidden="true">✿</span>
-      <h2 id="emptyTitle">最初の思い出を、ここに。</h2>
       <p>写真を集めて作品を完成させると、<br>この作品集に並びます。</p>
-      <a class="primary-link" href="mosaic.html">写真を集めにいく <span aria-hidden="true">↗</span></a>
+      <a class="primary-link" href="mosaic.html">おさんぽに行く <span aria-hidden="true">↗</span></a>
     </section>
     <section id="galleryList" class="gallery-list" aria-label="保存した作品"></section>
     <dialog id="workSheet" class="app-sheet" aria-labelledby="workSheetTitle"><div class="sheet-head"><h2 id="workSheetTitle">おさんぽの思い出</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="閉じる">×</button></div><div id="workSheetContent" class="sheet-body"></div></dialog>
-    <p class="storage-note">作品はこのブラウザに保存されます。大切な作品は「画像を保存」から端末にも残してね。ブラウザのデータを消すと、作品集の画像も消えます。</p>
+    <p class="storage-note">作品はこのブラウザ内に保存されます。ブラウザの保存データを削除すると、作品集の作品も削除されます。大切な作品は「画像を保存」から端末にも保存しておきましょう。</p>
     <footer>一歩の日も、おやすみの日も。あなたのペースで。<span aria-hidden="true"> ❀</span></footer>
   </main>
   

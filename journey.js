@@ -12,7 +12,7 @@ window.Journey = (() => {
   }
 
   function newDraft() {
-    return { id: id(), shape: "circle", origin: null, photos: Array(9).fill(null), shots: Array(9).fill(null), claimed: Array(9).fill(false), legacyShape: null };
+    return { id: id(), shape: "circle", origin: null, route: [], routeComplete: true, photos: Array(9).fill(null), shots: Array(9).fill(null), claimed: Array(9).fill(false), legacyShape: null };
   }
 
   function level(xp) {
@@ -74,7 +74,10 @@ window.Journey = (() => {
       state.draft.claimed = state.draft.photos.map(Boolean);
       if (MosaicShapes.some(shape => shape.id === parsed?.shape)) state.draft.shape = parsed.shape;
       else if (Array.isArray(parsed)) state.draft.shape = "heart";
-      if (state.draft.photos.some(Boolean)) state.draft.legacyShape = state.draft.shape;
+      if (state.draft.photos.some(Boolean)) {
+        state.draft.legacyShape = state.draft.shape;
+        state.draft.routeComplete = false;
+      }
       else if (!canUseShape(state, state.draft.shape)) state.draft.shape = "circle";
     } else if (parsed !== null) {
       throw new Error("保存データの形式を確認できませんでした。データは消さずに保持しています。");
@@ -154,6 +157,26 @@ window.Journey = (() => {
     return 30;
   }
 
+  // Record successful captures in commit order, including retakes. No GPS
+  // tracking between captures: this is a straight-line estimate, not a route log.
+  function estimatedWalk(draft) {
+    if (!draft.routeComplete || !validPoint(draft.origin) || !draft.route?.length) return null;
+    let previous = draft.origin, meters = 0;
+    for (const point of draft.route) {
+      if (!validPoint(point)) return null;
+      meters += distance(previous, point);
+      previous = point;
+    }
+    return meters;
+  }
+
+  function walkLabel(journey) {
+    const meters = journey?.estimatedMeters;
+    if (!Number.isFinite(meters) || meters < 0) return "推定おさんぽ距離：記録なし";
+    const rounded = Math.round(meters / 10) * 10;
+    return `推定おさんぽ距離：約${rounded < 1000 ? `${rounded}m` : `${(rounded / 1000).toFixed(1)}km`}`;
+  }
+
   function assess(origin, position) {
     if (!origin) throw new Error("この作品の出発地点を先に登録してください。");
     checkPosition(position);
@@ -181,7 +204,7 @@ window.Journey = (() => {
   }
 
   return {
-    KEY, LEVEL_XP, SHAPE_LEVEL, MAX_ACCURACY, load, summary, canUseShape, distance, reward, assess, locate, resetApp,
+    KEY, LEVEL_XP, SHAPE_LEVEL, MAX_ACCURACY, load, summary, canUseShape, distance, reward, assess, locate, resetApp, estimatedWalk, walkLabel,
     setShape: (draftId, shape) => mutate(draftId, state => {
       if (!MosaicShapes.some(item => item.id === shape) || !canUseShape(state, shape)) throw new Error("この型はまだ解放されていません。");
       state.draft.shape = shape;
@@ -197,9 +220,15 @@ window.Journey = (() => {
       if (!result.allowed) throw new Error(`出発地点から約${Math.floor(result.distance)}mです。あと約${Math.ceil(50 - result.distance)}m離れてから撮影してください。`);
       const before = summary(state);
       const xp = state.draft.claimed[index] ? 0 : result.xp;
+      if (!Array.isArray(state.draft.route)) {
+        state.draft.route = [];
+        state.draft.routeComplete = !state.draft.photos.some(Boolean);
+      }
+      const point = { latitude: position.latitude, longitude: position.longitude, accuracy: position.accuracy, timestamp: position.timestamp };
+      state.draft.route.push(point);
       state.draft.photos[index] = photo;
       state.draft.claimed[index] = true;
-      state.draft.shots[index] = { distance: result.distance, accuracy: position.accuracy, takenAt: position.timestamp,
+      state.draft.shots[index] = { position: point, distance: result.distance, accuracy: position.accuracy, takenAt: position.timestamp,
         xp: (state.draft.shots[index]?.xp || 0) + xp };
       state.xp += xp;
       const after = summary(state);

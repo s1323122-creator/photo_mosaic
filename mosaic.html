@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>おさんぽの記録 | フォトモザイク</title>
+  <title>おさんぽの記録 | おさんぽコラージュ</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="mosaic-page">
@@ -23,7 +23,7 @@
         <button class="shape-sheet-button" data-open-sheet="shapeSheet" type="button"><img id="activeShapeIcon" width="30" height="30" alt=""><span><small>作品の型</small><strong id="activeShapeName">丸</strong></span><span aria-hidden="true">⌄</span></button>
         <button id="originSheetButton" class="origin-sheet-button" data-open-sheet="originSheet" type="button"><span aria-hidden="true">◎</span><span id="originChip">出発地点を登録</span><span aria-hidden="true">›</span></button>
       </div>
-      <div class="card-heading"><div><p class="eyebrow">MY LITTLE COLLECTION</p><h2 id="mosaicTitle">わたしのおさんぽモザイク</h2></div><span id="photoCountBadge" class="collection-badge">撮影するマスを確認中</span></div>
+      <div class="card-heading"><div><p class="eyebrow">MY LITTLE COLLECTION</p><h2 id="mosaicTitle">わたしのおさんぽコラージュ</h2></div><span id="photoCountBadge" class="collection-badge">撮影するマスを確認中</span></div>
 
 
 
@@ -45,7 +45,8 @@
       <button class="cell" data-index="8" aria-label="9マス目"></button>
     </div>
 
-    <img id="completedPreview" class="completed-preview" alt="選んだ形に切り抜いたおさんぽモザイク" hidden>
+    <img id="completedPreview" class="completed-preview" alt="選んだ形に切り抜いたおさんぽコラージュ" hidden>
+    <p id="completedWalk" class="walk-summary" aria-live="polite" hidden></p>
     <div class="buttons">
       <button id="completeBtn" type="button">作品を完成させる <span aria-hidden="true">↗</span></button>
       <button id="resetBtn" type="button">初めから</button>
@@ -55,6 +56,7 @@
     <div id="completedActions" class="completed-actions" hidden>
       <a id="downloadWork" class="primary-link" download>画像を端末に保存</a>
       <a class="secondary-link" href="gallery.html">保存した作品を見る</a>
+      <p class="start-note">距離は出発地点から撮影順に直線で結んだ概算です。撮り直しを含み、帰り道は含みません。</p>
       <p class="start-note">端末によってはダウンロード先から画像を開けます。</p>
     </div>
     </section>
@@ -89,7 +91,8 @@
         <button id="registerOriginBtn" class="primary-link" type="button">ここを出発地点に登録</button>
         <button id="checkLocationBtn" class="secondary-link" type="button" disabled>現在地と距離を確認</button>
         <p id="locationStatus" class="location-status" role="status" aria-live="polite">どの写真も、出発地点から直線距離で50m以上離れると撮影できます。</p>
-        <p class="origin-note">出発地点は作品ごとに登録します。撮影のたびに現在地を確認し、位置の誤差が25mを超える場合は再確認をお願いします。位置はこのブラウザ内に保存します。</p>
+        <p class="origin-note">出発地点は作品ごとに登録します。</p>
+        <p class="origin-note">位置情報はこのブラウザ内に保存し、撮影できる場所の確認・経験値の計算・推定おさんぽ距離の計算にだけ使います。このアプリが位置情報を外部に送信することはありません。</p>
       </section></div></dialog>
   <dialog id="rulesSheet" class="app-sheet" aria-labelledby="rulesSheetTitle"><div class="sheet-head"><h2 id="rulesSheetTitle">&#12362;&#12373;&#12435;&#12413;&#12398;&#12523;&#12540;&#12523;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">      <details class="experience-rules" open>
         <summary>経験値と型の解放について</summary>

@@ -39,6 +39,7 @@ h3 { font-size: 14px; }
 .site-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 58px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 700; }
 .brand-icon { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 11px; background: #e2ebd9; color: #577c4d; font-size: 26px; text-decoration: none; }
+.brand-icon { line-height: 1; }
 .header-actions, .app-page-heading { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .app-page-heading h1 { font-size: 18px; letter-spacing: .03em; }
 .icon-button { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: transparent; text-decoration: none; }
@@ -103,6 +104,17 @@ h3 { font-size: 14px; }
 .home-start > .primary-link { min-height: 52px; }
 .home-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .home-shortcuts .secondary-link { min-height: 44px; font-size: 13px; }
+.survey-card { padding: 20px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+.survey-card > p { margin: 12px 0; font-size: 13px; }
+.survey-card ol { margin: 18px 0; padding-left: 22px; font-size: 13px; }
+.survey-card li + li { margin-top: 8px; }
+.survey-card .primary-link { width: 100%; }
+.survey-card [hidden] { display: none; }
+.survey-card .survey-note { color: var(--muted); font-size: 11px; }
+.survey-gallery-link { display: block; margin: 12px 0; }
+.survey-form-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.survey-form-section > p { margin: 8px 0 12px; font-size: 13px; }
+.survey-form-section .survey-frequency { color: var(--green); font-size: 12px; font-weight: 700; }
 .outing-tip { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
 .tip-icon { font-size: 28px; color: #94763c; }
 .outing-tip h2 { font-size: 12px; }
@@ -331,3 +343,5 @@ body.completed .cell::before { display: none; }
   .app-sheet { bottom: 16px; border-bottom: 1px solid var(--line); border-radius: 26px; }
 }
 @media (prefers-reduced-motion: no-preference) { .app-sheet[open] { animation: sheet-in .18s ease-out; } @keyframes sheet-in { from { transform: translateY(16px); opacity: .5; } to { transform: translateY(0); opacity: 1; } } }
+:root .walk-summary { margin: 10px 0 6px; padding: 10px 12px; border-radius: 14px; background: #eaf3e8; color: var(--ink); font-size: .9rem; font-weight: 700; text-align: center; }
+:root .walk-note { margin: 6px 0 12px; color: var(--muted); font-size: .75rem; line-height: 1.6; }

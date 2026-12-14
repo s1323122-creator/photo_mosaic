@@ -38,7 +38,7 @@ async function showGallery() {
       });
       const image = document.createElement("img");
       image.src = url;
-      image.alt = `${date}のおさんぽモザイク`;
+      image.alt = `${date}のおさんぽコラージュ`;
       image.width = image.height = 1200;
       image.loading = "lazy";
       const open = document.createElement("button");
@@ -113,7 +113,13 @@ async function showGallery() {
         const preview = image.cloneNode(); preview.loading = "eager"; preview.className = "work-sheet-preview";
         const stamp = document.createElement("p"); stamp.className = "work-sheet-date"; stamp.textContent = date;
         const sheetStatus = document.createElement("p"); sheetStatus.className = "status"; sheetStatus.setAttribute("role", "status");
-        workSheetContent.replaceChildren(preview, stamp, count.cloneNode(true), actions, sheetStatus);
+        const walk = document.createElement("p"); walk.className = "walk-summary";
+        walk.textContent = Journey.walkLabel(work.journey);
+        const walkNote = document.createElement("p"); walkNote.className = "walk-note";
+        walkNote.textContent = Number.isFinite(work.journey?.estimatedMeters)
+          ? "出発地点から撮影順に地点を直線で結んだ概算です。撮り直しも含み、帰り道は含みません。"
+          : "撮影地点の記録を始める前の作品は、距離を計算できません。";
+        workSheetContent.replaceChildren(preview, stamp, count.cloneNode(true), walk, walkNote, actions, sheetStatus);
         openedWork = { card, details, actions };
         AppUI.openSheet(workSheet);
       });

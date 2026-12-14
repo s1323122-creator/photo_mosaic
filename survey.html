@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>研究へのご協力 | おさんぽコラージュ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="survey-page">
+  <main class="container">
+    <header class="site-header">
+      <div class="app-page-heading"><a class="brand-icon" href="index.html" aria-label="ホームへ戻る">✿</a><h1>研究へのご協力</h1></div>
+    </header>
+    <section class="survey-card" aria-labelledby="surveyTitle">
+      <h2 id="surveyTitle">研究ご協力のお願い</h2>
+      <p>本アプリを用いた卒業研究のため、評価アンケートへのご協力をお願いいたします。完成作品も、任意でご提出いただけます。</p>
+      <section class="survey-form-section" aria-labelledby="evaluationTitle">
+        <h3 id="evaluationTitle">評価アンケート</h3>
+        <p class="survey-frequency">原則お一人1回まで</p>
+        <p>アプリを使用した感想をお聞かせください。評価のみのご回答でもご協力いただけます。</p>
+        <a id="evaluationLink" class="primary-link" target="_blank" rel="noopener noreferrer" hidden>評価用フォームを開く ↗</a>
+        <button id="evaluationPending" class="primary-link" type="button" disabled>評価用フォームは準備中です</button>
+        <p id="evaluationNote" class="survey-note" role="status">公開後、こちらからご回答いただけます。</p>
+      </section>
+      <section class="survey-form-section" aria-labelledby="submissionTitle">
+        <h3 id="submissionTitle">作品のご提出</h3>
+        <p class="survey-frequency">何回でも提出可能・任意</p>
+        <p>作品集の「画像を保存」から完成作品を端末に保存し、作品提出用フォームに添付してください。</p>
+        <p class="survey-note">個人情報や人物の顔が写った画像のご提出はお控えください。送信前に、氏名・住所など、個人を特定できる情報が含まれていないことをご確認ください。</p>
+        <a class="secondary-link survey-gallery-link" href="gallery.html">作品集で画像を保存する</a>
+        <a id="submissionLink" class="primary-link" target="_blank" rel="noopener noreferrer" hidden>作品提出用フォームを開く ↗</a>
+        <button id="submissionPending" class="primary-link" type="button" disabled>作品提出用フォームは準備中です</button>
+        <p id="submissionNote" class="survey-note" role="status">公開後、こちらからご提出いただけます。</p>
+      </section>
+      <p class="survey-note">評価アンケートへのご回答・作品のご提出は、いずれも任意です。</p>
+    </section>
+  </main>
+  <script src="shapes.js"></script>
+  <script src="journey.js"></script>
+  <script src="app-ui.js"></script>
+  <script src="growth-ui.js"></script>
+  <script src="survey.js"></script>
+</body>
+</html>
