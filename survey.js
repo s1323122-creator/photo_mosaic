@@ -1,7 +1,7 @@
 (() => {
   // 各フォームの回答用URLを、それぞれの引用符の間に設定してください。
-  const EVALUATION_FORM_URL = ""; // 評価用（原則お一人1回まで）
-  const SUBMISSION_FORM_URL = ""; // 作品提出用（何回でも）
+  const EVALUATION_FORM_URL = "https://forms.gle/QtyjJvFNmZ1vnVDR6"; // 評価用（原則お一人1回まで）
+  const SUBMISSION_FORM_URL = "https://forms.gle/eo45rLwyzbt1J9HD9"; // 作品提出用（何回でも）
 
   function configureForm(prefix, formUrl) {
     if (!formUrl.trim()) return;

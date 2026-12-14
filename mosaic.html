@@ -96,7 +96,11 @@
         <p class="origin-note">出発地点は作品ごとに登録します。</p>
         <p class="origin-note">位置情報はこのブラウザ内に保存し、撮影できる場所の確認・経験値の計算・推定おさんぽ距離の計算にだけ使います。このアプリが位置情報を外部に送信することはありません。</p>
       </section></div></dialog>
-  <dialog id="rulesSheet" class="app-sheet" aria-labelledby="rulesSheetTitle"><div class="sheet-head"><h2 id="rulesSheetTitle">&#12362;&#12373;&#12435;&#12413;&#12398;&#12523;&#12540;&#12523;</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">      <details class="experience-rules" open>
+  <dialog id="rulesSheet" class="app-sheet" aria-labelledby="rulesSheetTitle"><div class="sheet-head"><h2 id="rulesSheetTitle">おさんぽの使い方</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="&#38281;&#12376;&#12427;">&#215;</button></div><div class="sheet-body">
+      <ol class="howto-list walkthrough-steps" data-walkthrough></ol>
+      <button class="primary-link walkthrough-start" data-close-sheet type="button">撮影画面へ</button>
+      <h3 class="walkthrough-rules-heading">経験値と型の解放について</h3>
+      <details class="experience-rules" open>
         <summary>経験値と型の解放について</summary>
         <p>出発地点からの直線距離に応じて、各マスの最初の撮影で経験値を獲得します。直前の撮影地点との距離は問いません。撮り直しや背景編集で追加の経験値は付きません。</p>
         <table><thead><tr><th scope="col">出発地点からの距離</th><th scope="col">獲得EXP</th></tr></thead><tbody>
@@ -111,6 +115,17 @@
       </fieldset>
       <p class="shape-note">「撮影不要」のマスは撮れません。形を変えても、撮った写真は残ります。</p></div></dialog>
   <script src="shapes.js"></script>
+  <dialog id="levelUpSheet" class="app-sheet level-up-sheet" aria-labelledby="levelUpTitle">
+    <div class="sheet-head"><h2 id="levelUpTitle">レベルアップしました！</h2><button class="icon-button sheet-close" data-close-sheet type="button" aria-label="閉じる">×</button></div>
+    <div class="sheet-body level-up-body">
+      <div class="level-up-sparkles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+      <p id="levelUpNumber" class="level-up-number"></p>
+      <p class="level-up-caption">新しい型を獲得しました</p>
+      <ul id="levelUpShapes" class="level-up-shapes" aria-label="獲得した型"></ul>
+      <p class="start-note">「作品の型」から選んで使えます。</p>
+      <button class="primary-link level-up-continue" data-close-sheet type="button">おさんぽを続ける</button>
+    </div>
+  </dialog>
   <script src="journey.js"></script>
   <script src="app-ui.js"></script>
   <script src="growth-ui.js"></script>

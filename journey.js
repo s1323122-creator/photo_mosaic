@@ -4,7 +4,8 @@ window.Journey = (() => {
   const KEY = "photoMosaicPhotos";
   const LEVEL_XP = [0, 100, 250, 450, 700];
   const SHAPE_LEVEL = { circle: 1, triangle: 1, diamond: 1, heart: 2, star: 3, flower: 4, clover: 5 };
-  const MAX_ACCURACY = 25;
+  const MAX_ACCURACY = 100;
+  const ORIGIN_MAX_ACCURACY = 25;
   const RADIUS = 6371000;
 
   function id() {
@@ -132,9 +133,9 @@ window.Journey = (() => {
       Number.isFinite(point.accuracy) && point.accuracy >= 0;
   }
 
-  function checkPosition(position, fresh = true) {
+  function checkPosition(position, fresh = true, maxAccuracy = MAX_ACCURACY) {
     if (!validPoint(position)) throw new Error("現在地を確認できませんでした。もう一度お試しください。");
-    if (position.accuracy > MAX_ACCURACY) throw new Error(`位置情報の誤差が約${Math.ceil(position.accuracy)}mあります。空の見える場所で再度お試しください。誤差${MAX_ACCURACY}m以内で撮影できます。`);
+    if (position.accuracy > maxAccuracy) throw new Error("現在地を正確に確認できませんでした。窓際や屋外など、位置を確認しやすい場所で再度お試しください。");
     if (fresh && (!Number.isFinite(position.timestamp) || Date.now() - position.timestamp > 20000 || position.timestamp - Date.now() > 5000)) {
       throw new Error("位置情報が古いため、現在地をもう一度確認してください。");
     }
@@ -195,7 +196,7 @@ window.Journey = (() => {
       }, error => {
         const messages = {
           1: "位置情報が許可されていません。ブラウザと端末の設定で位置情報を許可してください。",
-          2: "現在地を取得できませんでした。空の見える場所で再度お試しください。",
+          2: "現在地を正確に確認できませんでした。窓際や屋外など、位置を確認しやすい場所で再度お試しください。",
           3: "現在地の取得に時間がかかっています。もう一度お試しください。"
         };
         reject(new Error(messages[error.code] || "現在地を取得できませんでした。"));
@@ -204,14 +205,14 @@ window.Journey = (() => {
   }
 
   return {
-    KEY, LEVEL_XP, SHAPE_LEVEL, MAX_ACCURACY, load, summary, canUseShape, distance, reward, assess, locate, resetApp, estimatedWalk, walkLabel,
+    KEY, LEVEL_XP, SHAPE_LEVEL, MAX_ACCURACY, ORIGIN_MAX_ACCURACY, load, summary, canUseShape, distance, reward, assess, locate, resetApp, estimatedWalk, walkLabel,
     setShape: (draftId, shape) => mutate(draftId, state => {
       if (!MosaicShapes.some(item => item.id === shape) || !canUseShape(state, shape)) throw new Error("この型はまだ解放されていません。");
       state.draft.shape = shape;
     }),
     registerOrigin: (draftId, position) => mutate(draftId, state => {
       if (state.draft.origin) throw new Error("この作品の出発地点は登録済みです。新しい作品を始めるときに登録し直せます。");
-      state.draft.origin = checkPosition(position);
+      state.draft.origin = checkPosition(position, true, ORIGIN_MAX_ACCURACY);
     }),
     capture: ({ draftId, shape, index, photo, position }) => mutate(draftId, state => {
       if (!Number.isInteger(index) || index < 0 || index > 8 || typeof photo !== "string" || !photo.startsWith("data:image/")) throw new Error("撮影した写真を確認できませんでした。");

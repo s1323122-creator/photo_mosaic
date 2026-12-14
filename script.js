@@ -40,12 +40,28 @@ function busy() { return savingWork || capturing || changingShape || locating; }
 function hasLiveCamera() { return cameraStream?.getVideoTracks().some(track => track.readyState === "live"); }
 function shapeName(id) { return MosaicShapes.find(shape => shape.id === id)?.name || id; }
 
+function celebrateLevelUp(result) {
+  if (!result.unlocked.length) return;
+  document.getElementById("levelUpNumber").textContent = `Lv.${result.level}`;
+  const list = document.getElementById("levelUpShapes");
+  list.replaceChildren();
+  result.unlocked.forEach(id => {
+    const shape = MosaicShapes.find(item => item.id === id);
+    if (!shape) return;
+    const item = document.createElement("li");
+    const image = document.createElement("img"); image.src = shape.guide; image.alt = ""; image.width = image.height = 72;
+    const name = document.createElement("strong"); name.textContent = shape.name;
+    item.append(image, name); list.append(item);
+  });
+  AppUI.openSheet("levelUpSheet");
+}
+
 function updateCellAvailability() {
   cells.forEach((cell, index) => {
     const outside = shapeReady && !activeCells[index];
     cell.disabled = !game || !shapeReady || outside || completed || busy() || !game.draft.origin;
     cell.classList.toggle("outside-shape", outside);
-    cell.setAttribute("aria-label", outside ? `${index + 1}マス目：枠外のため撮影不要` : `${index + 1}マス目`);
+    cell.setAttribute("aria-label", outside ? `${index + 1}マス目：枠外のため撮影不要` : `${index + 1}マス目：${photos[index] ? "写真を撮り直す" : "写真を撮る"}`);
   });
 }
 
@@ -79,7 +95,7 @@ function refreshShapeOptions() {
 
 function refreshOrigin() {
   originStatus.textContent = game?.draft.origin
-    ? `出発地点は登録済みです（登録時の誤差：約${Math.ceil(game.draft.origin.accuracy)}m）。`
+    ? "出発地点は登録済みです。"
     : "まず、この作品の出発地点で位置を登録してください。";
   registerOriginBtn.textContent = game?.draft.origin ? "出発地点を登録済み" : "ここを出発地点に登録";
 }
@@ -138,7 +154,7 @@ MosaicShapes.slice().sort((a, b) => shapeOrder.indexOf(a.id) - shapeOrder.indexO
 });
 
 function locationMessage(position, assessment) {
-  const text = `出発地点から約${Math.floor(assessment.distance)}m、現在地の誤差は約${Math.ceil(position.accuracy)}mです。`;
+  const text = `出発地点から約${Math.floor(assessment.distance)}mです。`;
   return assessment.allowed ? `${text} 撮影できます。未獲得のマスなら${assessment.xp} EXP。`
     : `${text} あと約${Math.ceil(50 - assessment.distance)}m離れると撮影できます。`;
 }
@@ -244,6 +260,7 @@ takePhotoBtn.addEventListener("click", async () => {
     const unlocked = result.unlocked.length ? ` Lv.${result.level}！${result.unlocked.map(shapeName).join("・")}を解放しました。` : "";
     status.textContent = `${index + 1}マス目に写真を保存しました。${result.xp ? `＋${result.xp} EXP！` : "このマスは獲得済みのため、追加の経験値はありません。"}${unlocked}`;
     closeCamera();
+    celebrateLevelUp(result);
   } catch (error) {
     if (view !== cameraView || cameraModal.hidden) return;
     const message = error.name === "QuotaExceededError" ? "保存容量が不足しています。写真と経験値は追加していません。" : error.message;

@@ -63,7 +63,7 @@
     button.dataset.openSheet = sheet; button.setAttribute("aria-label", label); button.innerHTML = icon(name); headerActions.append(button);
   };
   if (isHome) { action("helpSheet", "help", "使い方"); action("settingsSheet", "settings", "設定・データの管理"); }
-  else if (isMosaic) action("rulesSheet", "help", "撮影と経験値のルール");
+  else if (isMosaic) action("rulesSheet", "help", "使い方・撮影と経験値のルール");
   else action("growthSheet", "help", "レベルと型の解放を見る");
   header.append(headerActions);
   const badge = document.getElementById("photoCountBadge");
@@ -89,6 +89,21 @@
   });
   document.body.append(navigation);
 
+  const walkthroughSteps = [
+    ["出発地点を登録", "「出発地点を登録」から、今いる場所を登録します。"],
+    ["50m以上離れて、立ち止まる", "出発地点から50m以上離れたら、安全な場所で立ち止まりましょう。"],
+    ["マスを押して撮影し、作品に", "好きなマスを押して写真を撮り、「作品を完成させる」を押します。すべてのマスを埋めなくても完成できます。"]
+  ];
+  document.querySelectorAll("[data-walkthrough]").forEach(list => {
+    list.innerHTML = walkthroughSteps.map(([title, text], index) =>
+      `<li><span class="step-number" aria-hidden="true">0${index + 1}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join("");
+  });
+  const HOWTO_KEY = "photoMosaicHowtoSeen";
+  let howtoSeen = false;
+  function howtoVersion() {
+    try { return Journey.load().resetId || "initial"; } catch (_) { return "initial"; }
+  }
+
   function syncModalState() { document.body.classList.toggle("sheet-open", !!document.querySelector("dialog[open]")); }
   function closeSheet(target) {
     const dialog = typeof target === "string" ? document.getElementById(target) : target;
@@ -103,6 +118,10 @@
   document.querySelectorAll("dialog").forEach(dialog => {
     dialog.addEventListener("close", () => {
       syncModalState();
+      if (isMosaic && dialog.id === "rulesSheet") {
+        howtoSeen = true;
+        try { localStorage.setItem(HOWTO_KEY, howtoVersion()); } catch (_) { /* Allow use without storage. */ }
+      }
       if (dialog.id === "settingsSheet" && new URLSearchParams(location.search).get("panel") === "settings") {
         const url = new URL(location.href); url.searchParams.delete("panel"); history.replaceState(null, "", url);
       }
@@ -162,5 +181,10 @@
     [camera, session].filter(Boolean).forEach(element => observer.observe(element, { attributes: true, attributeFilter: ["hidden"] })); update();
   }
   window.AppUI = { openSheet, closeSheet };
+  if (isMosaic) window.addEventListener("pageshow", () => {
+    let seen = howtoSeen;
+    try { seen = localStorage.getItem(HOWTO_KEY) === howtoVersion(); } catch (_) { /* Use this page's in-memory flag. */ }
+    if (!seen) openSheet("rulesSheet");
+  });
   if (isHome && new URLSearchParams(location.search).get("panel") === "settings") openSheet("settingsSheet");
 })();

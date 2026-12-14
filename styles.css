@@ -245,6 +245,9 @@ body.completed .cell::before { display: none; }
 .howto-list li > div { min-width: 0; }
 .howto-list h3 { font-size: 14px; margin-bottom: 4px; }
 .howto-list p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.9; }
+.walkthrough-steps { margin-top: 0; }
+.walkthrough-start { width: 100%; margin-top: 18px; }
+.walkthrough-rules-heading { margin: 24px 0 10px; }
 .app-data-settings { margin: 0; }
 .app-data-settings > summary { display: none; }
 .app-data-settings p { font-size: 13px; color: var(--muted); line-height: 1.9; }
@@ -352,3 +355,21 @@ body.completed .cell::before { display: none; }
 @media (prefers-reduced-motion: no-preference) { .app-sheet[open] { animation: sheet-in .18s ease-out; } @keyframes sheet-in { from { transform: translateY(16px); opacity: .5; } to { transform: translateY(0); opacity: 1; } } }
 :root .walk-summary { margin: 10px 0 6px; padding: 10px 12px; border-radius: 14px; background: #eaf3e8; color: var(--ink); font-size: .9rem; font-weight: 700; text-align: center; }
 :root .walk-note { margin: 6px 0 12px; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.level-up-sheet { inset: 0; width: min(calc(100% - 32px), 400px); height: fit-content; max-height: 88dvh; margin: auto; border: 1px solid var(--line); border-radius: 26px; }
+.level-up-sheet .sheet-head h2 { font-size: 18px; }
+.level-up-body { position: relative; text-align: center; }
+.level-up-sparkles { display: flex; justify-content: center; align-items: center; gap: 40px; color: #b58b35; font-size: 24px; }
+.level-up-sparkles span:nth-child(2) { font-size: 34px; }
+.level-up-number { margin: 2px 0 8px; color: var(--green); font-size: 46px; font-weight: 700; line-height: 1.2; }
+.level-up-caption { margin: 10px 0 14px; font-weight: 700; }
+.level-up-shapes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.level-up-shapes li { display: grid; justify-items: center; gap: 8px; min-width: 110px; padding: 14px; background: var(--soft); border-radius: 18px; }
+.level-up-shapes img { display: block; object-fit: contain; }
+.level-up-continue { width: 100%; margin-top: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .level-up-sheet[open] { animation: level-up-in .3s ease-out; }
+  .level-up-sheet[open] .level-up-sparkles span { animation: level-up-sparkle .8s ease-in-out 2 alternate; }
+  .level-up-sheet[open] .level-up-sparkles span:nth-child(2) { animation-delay: .12s; }
+  @keyframes level-up-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+  @keyframes level-up-sparkle { from { transform: scale(.75); opacity: .5; } to { transform: scale(1.15); opacity: 1; } }
+}
