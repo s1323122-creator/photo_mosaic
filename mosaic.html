@@ -19,6 +19,7 @@
 
 
     <section class="mosaic-card" aria-labelledby="mosaicTitle">
+      <p class="walking-safety"><svg class="safety-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.5v5"/><circle class="safety-dot" cx="10" cy="14" r="1"/></svg><strong>安全な場所で立ち止まって操作しましょう</strong></p>
       <div class="mosaic-toolbar">
         <button class="shape-sheet-button" data-open-sheet="shapeSheet" type="button"><img id="activeShapeIcon" width="30" height="30" alt=""><span><small>作品の型</small><strong id="activeShapeName">丸</strong></span><span aria-hidden="true">⌄</span></button>
         <button id="originSheetButton" class="origin-sheet-button" data-open-sheet="originSheet" type="button"><span aria-hidden="true">◎</span><span id="originChip">出発地点を登録</span><span aria-hidden="true">›</span></button>
@@ -65,6 +66,7 @@
     <section id="cameraModal" class="camera-modal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle" hidden>
       <div class="camera-panel">
         <h2 id="cameraTitle">写真を撮ろう</h2>
+        <p class="walking-safety camera-safety"><svg class="safety-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.5v5"/><circle class="safety-dot" cx="10" cy="14" r="1"/></svg><strong>安全な場所で立ち止まって操作しましょう</strong></p>
 
         <div class="camera-view">
             <video id="cameraPreview" autoplay playsinline></video>

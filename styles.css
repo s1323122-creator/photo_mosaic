@@ -101,6 +101,12 @@ h3 { font-size: 14px; }
 .flower-two { right: 12px; bottom: 8px; font-size: 17px; }
 .flower-three, .landscape-caption { display: none; }
 .home-start { margin: 0 0 14px; }
+.walking-safety { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0 0 8px; padding: 7px 8px; border: 1px solid #e6cf91; border-radius: 10px; background: #fff5d9; color: #71521c; font-size: 12px; line-height: 1.5; }
+.walking-safety .safety-icon { display: block; width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.walking-safety .safety-dot { fill: currentColor; stroke: none; }
+.walking-safety strong { min-width: 0; text-align: left; }
+.home-start .walking-safety { margin: 10px 0 0; }
+.camera-safety { text-align: left; }
 .home-start > .primary-link { min-height: 52px; }
 .home-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .home-shortcuts .secondary-link { min-height: 44px; font-size: 13px; }
@@ -157,7 +163,7 @@ body:not(.home-page) .container > .growth-card .growth-open { top: 0; }
 .card-heading h2 { font-size: 12px; }
 .collection-badge { padding: 3px 8px; border-radius: 20px; background: #edf3e5; color: #58734b; font-size: 10px; white-space: nowrap; }
 .grid-instruction { margin: 5px 0 10px; font-size: 11px; color: var(--muted); }
-.grid, .completed-preview { width: min(100%, max(180px, calc(100dvh - 415px))); max-width: 400px; margin: 0 auto; }
+.grid, .completed-preview { width: min(100%, max(156px, calc(100dvh - 459px))); max-width: 400px; margin: 0 auto; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; overflow: hidden; border: 1px solid #ccd9c2; border-radius: 12px; background: #eff4e8; }
 .cell { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #d6e0cd; background-color: #f0f5e9; background-size: cover; background-position: center; }
 .cell::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: var(--shape-guide, none); background-repeat: no-repeat; background-size: 300% 300%; }
@@ -181,7 +187,7 @@ body:not(.home-page) .container > .growth-card .growth-open { top: 0; }
 .camera-session-notice { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 4px 8px; background: var(--soft); border-radius: 12px; }
 .camera-session-notice p { font-size: 10px; margin: 0; }
 .camera-session-notice .secondary-link { flex: 0 0 80px; width: auto; min-height: 44px; padding: 6px; font-size: 10px; background: var(--paper); }
-.camera-connected .grid { width: min(100%, max(180px, calc(100dvh - 479px))); }
+.camera-connected .grid { width: min(100%, max(144px, calc(100dvh - 523px))); }
 .completed-preview { display: block; height: auto; aspect-ratio: 1; }
 body.completed .completed-preview { width: min(100%, max(216px, calc(100dvh - 450px))); }
 body.completed .cell::before { display: none; }
@@ -314,6 +320,7 @@ body.completed .cell::before { display: none; }
 .empty-gallery[hidden], #retryGallery[hidden], #editorPanel[hidden], #downloadEdited[hidden],
 .background-photo-controls[hidden], #backgroundPhotoInput[hidden], body.completed #photoGrid { display: none; }
 @media (max-width: 340px) {
+  .walking-safety { font-size: 11px; }
   .container { padding-inline: 12px; }
   .welcome { grid-template-columns: minmax(0, 1fr) 94px; gap: 8px; }
   .welcome h1 { font-size: 21px; }
@@ -328,14 +335,14 @@ body.completed .cell::before { display: none; }
 @media (max-height: 640px) {
   .site-header { min-height: 52px; margin-bottom: 8px; }
   .home-page .welcome { padding-block: 2px 6px; }
-  .home-page .landscape { height: 100px; }
+  .home-page .landscape { height: 88px; }
   .home-page .growth-card { padding-block: 10px; margin-bottom: 10px; }
   .home-start > .start-note { display: none; }
   .home-start { margin-bottom: 8px; }
   .home-page .outing-tip { padding-block: 7px; }
   .mosaic-card { padding-block: 10px; }
   .mosaic-toolbar { margin-bottom: 8px; }
-  .grid { width: min(100%, max(156px, calc(100dvh - 420px))); }
+  .grid { width: min(100%, max(138px, calc(100dvh - 464px))); }
 }
 @media (hover: hover) { .primary-link:hover { background: #355f45; } .cell:not(:disabled):hover { background-color: #e0ebd7; } }
 @media (min-width: 700px) {
